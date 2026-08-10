@@ -1,10 +1,217 @@
-<html><head></head><body><h1>Vision and Scope</h1><h2>Vision</h2><p><strong>Training Dynamic Gesture Model</strong> is a machine-learning project for recognising dynamic hand gestures from sequences of hand movements.</p><p>The project explores a lightweight approach in which MediaPipe extracts hand landmarks from video frames and a Transformer Encoder learns the temporal movement patterns that distinguish one gesture from another.</p><p>Rather than processing complete video images directly, the model works primarily with the movement of detected hand landmarks. The goal is to produce a trained and evaluated gesture-classification model that can later be integrated into applications requiring gesture-based interaction.</p><p>The project is based on the research paper:</p><p><strong>Hsin-Hua Li and Chen-Chiung Hsieh — <em>Dynamic Hand Gesture Recognition Using MediaPipe and Transformer</em></strong><br>Engineering Proceedings, 2025, 108(1), 22</p><p>This project is an adaptation of the approach described in the paper rather than an exact reproduction of it.</p><hr><h2>Project Goal</h2><p>The goal of this repository is to build a reproducible pipeline for:</p><p><strong>Dataset → Training → Evaluation</strong></p><p>The finished pipeline should be capable of preparing gesture data, extracting meaningful hand-motion features, training a Transformer-based classifier, and evaluating the resulting model on data that was not used for training.</p><p>The resulting model is intended to serve as a reusable component for other applications.</p><hr><h2>Gesture Scope</h2><p>The project currently focuses on five target gestures:</p>
-Gesture | Intended meaning
--- | --
-Swipe Up | Upward hand movement
-Swipe Down | Downward hand movement
-Swipe Left | Leftward hand movement
-Swipe Right | Rightward hand movement
-Click | Click-like hand gesture
+# Vision and Scope
 
-<p>The dataset additionally contains a <code>doing_other_things</code> class used to represent movements that do not belong to the target gesture set.</p><p>The project intentionally focuses on a small gesture vocabulary so that the complete data, training, and evaluation workflow can be developed and validated before considering additional gestures.</p><p>Adding more gestures is therefore not automatically part of the current scope. New gestures should be introduced only when there is a concrete requirement for them.</p><hr><h2>In Scope</h2><p>The repository covers the complete model-development lifecycle.</p><h3>Dataset preparation</h3><p>The project may use both public gesture datasets, such as Jester, and locally recorded gesture samples.</p><p>This includes organising samples, assigning labels, validating data, extracting MediaPipe hand landmarks, preparing temporal features, normalising sequence lengths, and producing tensors suitable for model training.</p><h3>Model training</h3><p>The project will train a Transformer Encoder to classify the supported dynamic gestures.</p><p>A simpler baseline model may also be trained so that the Transformer can be evaluated against a meaningful reference rather than only by looking at its accuracy in isolation.</p><h3>Model evaluation</h3><p>The trained model will be evaluated using data that was not used to train it.</p><p>Evaluation should include appropriate classification metrics and per-class analysis so that failures between similar gestures can be identified.</p><h3>Model output</h3><p>The project should produce a trained model artifact that can be loaded by another application for inference.</p><p>A minimal inference test used to verify that the exported model works correctly is within scope.</p><hr><h2>Out of Scope</h2><p>This repository is <strong>not intended to be a complete gesture-controlled desktop application</strong>.</p><p>The following are outside the current scope:</p><ul><li><p>Mapping recognised gestures directly to keyboard or mouse actions.</p></li><li><p>Building a desktop or graphical user interface around the model.</p></li><li><p>Window management or application launching.</p></li><li><p>OCR or air-writing functionality from the source paper.</p></li><li><p>Reproducing every gesture implemented by the source paper.</p></li><li><p>General-purpose recognition of arbitrary hand gestures.</p></li><li><p>Two-handed gesture recognition.</p></li><li><p>Collecting datasets from external participants as a normal part of the current project.</p></li></ul><p>Those capabilities may use the trained model in another application, but they are separate from the purpose of this repository.</p><hr><h2>Differences From the Source Paper</h2><p>The project uses the source paper as architectural guidance rather than as a specification that must be reproduced exactly.</p><p>Important differences include a reduced gesture set and a focus on one-hand gesture recognition.</p><p>Implementation-level decisions — such as feature representation, sequence length, normalisation, model parameters, and other architectural differences — belong in the repository's technical documentation and Architecture Decision Records rather than on this page.</p><p>This keeps the Wiki understandable without duplicating technical documentation that must evolve together with the code.</p><hr><h2>Definition of Done</h2><p>The project can be considered functionally complete when the complete workflow</p><p><strong>Dataset → Training → Evaluation</strong></p><p>is reproducible from the repository and:</p><ol><li><p>supported gesture samples can be transformed into model-ready data;</p></li><li><p>the Transformer model can be trained from that data;</p></li><li><p>the trained model can be evaluated on held-out data;</p></li><li><p>evaluation results are documented and compared with an appropriate baseline;</p></li><li><p>the trained model can be saved and loaded for later inference.</p></li></ol><p>The project does <strong>not</strong> define success as reproducing the exact accuracy reported by the source paper because this implementation deliberately changes parts of the original problem.</p><p>The important result is a reproducible model-development pipeline with measurable and documented performance on this project's own gesture set and data.</p><hr><h2>Risks and Limitations</h2><p>Gesture recognition performance depends heavily on the quality and diversity of the training data.</p><p>MediaPipe landmark-detection failures can reduce the amount or quality of usable training data. Differences in camera position, lighting, gesture speed, hand size, and execution style may also affect model performance.</p><p>A model that performs well on the available dataset may therefore not generalise equally well to every person or environment.</p><p>Recorded video may also contain personal information. Any future collection of data from additional participants should therefore be treated as a separate project decision with appropriate data-handling rules rather than being assumed to be part of the normal training workflow.</p><hr><h2>Documentation Boundary</h2><p>This Wiki intentionally remains lightweight.</p><p>Its purpose is to explain <strong>why the project exists and what belongs within it</strong>.</p><p>Implementation details belong in the repository's <code>docs/</code> directory, where they can be reviewed and versioned alongside the code. This includes architecture documentation, Architecture Decision Records, data contracts, and other technical material.</p><p>The root <code>README.md</code> should act as the project's entry point and link readers here when they need a more complete explanation of the project's vision and scope.</p></body></html>
+## Vision
+
+**Training Dynamic Gesture Model** is a machine-learning project for recognising dynamic hand gestures from sequences of hand movements.
+
+The project explores a lightweight approach where:
+
+- **MediaPipe** extracts hand landmarks from video frames.
+- A **Transformer Encoder** learns the temporal movement patterns that distinguish one gesture from another.
+
+Rather than processing complete video images directly, the model works primarily with the movement of detected hand landmarks.
+
+The goal is to produce a trained and evaluated gesture-classification model that can later be integrated into applications requiring gesture-based interaction.
+
+### Source Paper
+
+The project is based on the following research paper:
+
+> **Hsin-Hua Li and Chen-Chiung Hsieh**  
+> *Dynamic Hand Gesture Recognition Using MediaPipe and Transformer*  
+> Engineering Proceedings, 2025, 108(1), 22  
+
+This project is an **adaptation** of the approach described in the paper rather than an exact reproduction.
+
+---
+
+## Project Goal
+
+The goal of this repository is to build a reproducible machine-learning pipeline:
+
+```text
+Dataset → Training → Evaluation
+```
+
+The completed pipeline should be capable of:
+
+1. Preparing gesture data.
+2. Extracting meaningful hand-motion features.
+3. Training a Transformer-based classifier.
+4. Evaluating the trained model on data that was not used during training.
+
+The resulting model is intended to serve as a reusable component for other applications.
+
+---
+
+## Gesture Scope
+
+The project currently focuses on **five target gestures**:
+
+| Gesture | Intended Meaning |
+| --- | --- |
+| **Swipe Up** | Upward hand movement |
+| **Swipe Down** | Downward hand movement |
+| **Swipe Left** | Leftward hand movement |
+| **Swipe Right** | Rightward hand movement |
+| **Click** | Click-like hand gesture |
+
+The dataset additionally contains the `doing_other_things` class, which represents movements that do not belong to the target gesture set.
+
+The project intentionally uses a small gesture vocabulary so that the complete data, training, and evaluation workflow can first be developed and validated reliably.
+
+Adding more gestures is **not automatically part of the current scope**. New gestures should be introduced only when there is a concrete requirement for them.
+
+---
+
+## In Scope
+
+The repository covers the complete model-development lifecycle.
+
+### Dataset Preparation
+
+The project may use both:
+
+- Public gesture datasets, such as **Jester**.
+- Locally recorded gesture samples.
+
+Dataset preparation includes:
+
+- Organising samples.
+- Assigning labels.
+- Validating data.
+- Extracting MediaPipe hand landmarks.
+- Preparing temporal features.
+- Normalising sequence lengths.
+- Producing tensors suitable for model training.
+
+### Model Training
+
+The project will train a **Transformer Encoder** to classify the supported dynamic gestures.
+
+A simpler baseline model may also be trained so that the Transformer can be compared against a meaningful reference rather than evaluated only by its standalone accuracy.
+
+### Model Evaluation
+
+The trained model will be evaluated using data that was **not used during training**.
+
+Evaluation should include:
+
+- Appropriate classification metrics.
+- Per-class performance analysis.
+- Identification of confusion between similar gestures.
+
+### Model Output
+
+The project should produce a trained model artifact that can be loaded by another application for inference.
+
+A minimal inference test used to verify that the exported model works correctly is also within scope.
+
+---
+
+## Out of Scope
+
+This repository is **not intended to be a complete gesture-controlled desktop application**.
+
+The following are outside the current scope:
+
+- Mapping recognised gestures directly to keyboard or mouse actions.
+- Building a desktop or graphical user interface around the model.
+- Window management or application launching.
+- OCR or air-writing functionality from the source paper.
+- Reproducing every gesture implemented by the source paper.
+- General-purpose recognition of arbitrary hand gestures.
+- Two-handed gesture recognition.
+- Collecting datasets from external participants as a normal part of the project.
+
+These capabilities may use the trained model in another application, but they are separate from the purpose of this repository.
+
+---
+
+## Differences From the Source Paper
+
+The project uses the source paper as **architectural guidance**, rather than as a specification that must be reproduced exactly.
+
+Current high-level differences include:
+
+- A reduced gesture set.
+- A focus on **one-hand gesture recognition**.
+
+Implementation-level decisions belong in the repository's technical documentation and Architecture Decision Records.
+
+Examples include:
+
+- Feature representation.
+- Sequence length.
+- Temporal normalisation.
+- Model parameters.
+- Architectural changes from the original paper.
+
+Keeping these details outside the Wiki prevents duplication and allows technical documentation to evolve together with the code.
+
+---
+
+## Definition of Done
+
+The project can be considered functionally complete when the full workflow:
+
+```text
+Dataset → Training → Evaluation
+```
+
+is reproducible from the repository and the following requirements are satisfied:
+
+- [ ] Supported gesture samples can be transformed into model-ready data.
+- [ ] The Transformer model can be trained using that data.
+- [ ] The trained model can be evaluated on held-out data.
+- [ ] Evaluation results are documented and compared with an appropriate baseline.
+- [ ] The trained model can be saved and loaded for later inference.
+
+The project does **not** define success as reproducing the exact accuracy reported by the source paper because this implementation deliberately changes parts of the original problem.
+
+Success instead means producing a **reproducible model-development pipeline with measurable and documented performance** on this project's own gesture set and data.
+
+---
+
+## Risks and Limitations
+
+Gesture-recognition performance depends heavily on the **quality and diversity of the training data**.
+
+Potential limitations include:
+
+- MediaPipe landmark-detection failures.
+- Different camera positions.
+- Lighting conditions.
+- Gesture speed.
+- Hand size.
+- Differences in how users perform the same gesture.
+
+A model that performs well on the available dataset may therefore not generalise equally well to every person or environment.
+
+### Recorded Data
+
+Recorded video may contain personal information.
+
+Any future collection of data from additional participants should therefore be treated as a separate project decision with appropriate data-handling rules rather than being assumed to be part of the normal training workflow.
+
+---
+
+## Documentation Boundary
+
+This Wiki intentionally remains **lightweight**.
+
+Its purpose is to explain:
+
+> **Why does the project exist, and what belongs within it?**
+
+Technical implementation details belong in the repository's `docs/` directory, where they can be reviewed and versioned alongside the code.
+
+This includes:
+
+- Architecture documentation.
+- Architecture Decision Records (ADRs).
+- Data contracts.
+- Implementation-specific documentation.
+- Other technical material.
+
+The root `README.md` should act as the project's main entry point and link readers to this Wiki when they need a more complete explanation of the project's vision and scope.
