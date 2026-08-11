@@ -195,23 +195,3 @@ Recorded video may contain personal information.
 Any future collection of data from additional participants should therefore be treated as a separate project decision with appropriate data-handling rules rather than being assumed to be part of the normal training workflow.
 
 ---
-
-## Documentation Boundary
-
-This Wiki intentionally remains **lightweight**.
-
-Its purpose is to explain:
-
-> **Why does the project exist, and what belongs within it?**
-
-Technical implementation details belong in the repository's `docs/` directory, where they can be reviewed and versioned alongside the code.
-
-This includes:
-
-- Architecture documentation.
-- Architecture Decision Records (ADRs).
-- Data contracts.
-- Implementation-specific documentation.
-- Other technical material.
-
-The root `README.md` should act as the project's main entry point and link readers to this Wiki when they need a more complete explanation of the project's vision and scope.
