@@ -49,8 +49,6 @@ This project uses the paper as **architectural guidance rather than as a specifi
 >
 > If no alternatives were seriously evaluated, state that directly rather than inventing a comparison.
 
-Implementation-level decisions belong in the repository's technical documentation and Architecture Decision Records. Keeping those details outside the Wiki prevents duplication and allows them to evolve together with the code.
-
 ---
 
 ## 1.2 Success Metrics
