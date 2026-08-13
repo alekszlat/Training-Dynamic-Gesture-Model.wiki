@@ -2,7 +2,7 @@
 
 ## Vision
 
-**Training Dynamic Gesture Model** is a machine-learning project for recognising dynamic hand gestures from sequences of hand movements.
+**Training Dynamic Gesture Model** is a machine-learning project for recognizing dynamic hand gestures from sequences of hand movements.
 
 The project explores a lightweight approach where:
 
@@ -41,6 +41,19 @@ The completed pipeline should be capable of:
 4. Evaluating the trained model on data that was not used during training.
 
 The resulting model is intended to serve as a reusable component for other applications.
+
+### Success criteria
+
+The project will be considered successful when:
+
+- The model can classify all supported dynamic gestures.
+- The model achieves an agreed minimum performance on unseen validation/test data.
+- Performance is evaluated using appropriate classification metrics such as
+  accuracy, precision, recall, F1-score, and a confusion matrix.
+- The trained model can perform inference on gesture samples outside the
+  training dataset.
+- The resulting model can be integrated into the intended gesture-based
+  application.
 
 ---
 
@@ -127,6 +140,39 @@ The following are outside the current scope:
 These capabilities may use the trained model in another application, but they are separate from the purpose of this repository.
 
 ---
+## Risks and Limitations
+
+Gesture-recognition performance depends heavily on the **quality and diversity of the training data**.
+
+| Risk | Type | Impact | Mitigation |
+|---|---|---|---|
+| MediaPipe fails to detect the hand in enough frames | Technical | Samples may contain incomplete landmark sequences and reduce training quality | Calculate the detection rate for every sample and reject samples below the configured threshold |
+| Training data is insufficient or imbalanced between gestures | Technical / Data | The model may overfit or perform significantly better on some gestures than others | Track class distribution, use appropriate train/validation splits, and collect or add samples where necessary |
+| Differences between Jester and locally recorded data | Technical / Data | Differences in FPS, recording conditions, backgrounds, and gesture execution may reduce generalization | Normalize the input representation and evaluate the model on data that was not used during training |
+| The model performs well on validation data but poorly on real recordings | Technical | Reported metrics may not represent practical performance | Test the final model using separately recorded gesture samples and compare these results with dataset evaluation |
+| Temporal normalization removes useful movement information | Technical | Padding, trimming, or resampling sequences may affect gesture characteristics | Evaluate the chosen normalization strategy and revise it if evaluation shows consistent classification problems |
+| Recorded videos contain identifiable people | Privacy / Project | Personal data could accidentally be published or redistributed | Keep raw recordings outside the public repository and do not redistribute recordings without appropriate permission |
+| Third-party datasets have licensing or redistribution restrictions | Legal / Project | Dataset files may not legally be distributable with the project | Keep third-party datasets outside the repository and document their source and licensing requirements |
+| Changes to preprocessing invalidate previously generated data | Technical / Maintenance | Tensors or landmarks generated using older preprocessing may no longer match the current pipeline | Document data contracts and regenerate derived artifacts when incompatible preprocessing changes are introduced |
+
+Potential limitations include:
+
+- MediaPipe landmark-detection failures.
+- Different camera positions.
+- Lighting conditions.
+- Gesture speed.
+- Hand size.
+- Differences in how users perform the same gesture.
+
+A model that performs well on the available dataset may therefore not generalise equally well to every person or environment.
+
+### Recorded Data
+
+Recorded video may contain personal information.
+
+Any future collection of data from additional participants should therefore be treated as a separate project decision with appropriate data-handling rules rather than being assumed to be part of the normal training workflow.
+
+---
 
 ## Differences From the Source Paper
 
@@ -153,45 +199,27 @@ Keeping these details outside the Wiki prevents duplication and allows technical
 
 ## Definition of Done
 
-The project can be considered functionally complete when the full workflow:
+The project is considered complete when both the implementation and the resulting model satisfy the following conditions.
 
-```text
-Dataset → Training → Evaluation
-```
+### Functional Completion
 
-is reproducible from the repository and the following requirements are satisfied:
+- The dataset preparation pipeline is complete and reproducible.
+- Supported datasets can be processed into the required training and validation tensors.
+- The model training pipeline is implemented and can successfully train the gesture-recognition model.
+- The evaluation pipeline is implemented and produces the required performance metrics.
+- The trained model can be saved and loaded for inference.
+- The project documentation reflects the final workflow and major architectural decisions.
 
-- [ ] Supported gesture samples can be transformed into model-ready data.
-- [ ] The Transformer model can be trained using that data.
-- [ ] The trained model can be evaluated on held-out data.
-- [ ] Evaluation results are documented and compared with an appropriate baseline.
-- [ ] The trained model can be saved and loaded for later inference.
+### Model Acceptance
 
-The project does **not** define success as reproducing the exact accuracy reported by the source paper because this implementation deliberately changes parts of the original problem.
+- The model supports all gesture classes defined within the project scope.
+- The model is evaluated using data that was not used during training.
+- The agreed success criteria for model performance are satisfied.
+- Evaluation includes appropriate classification metrics such as accuracy, precision, recall, F1-score, and a confusion matrix.
+- The model is tested on separately recorded gesture samples to verify that its performance is not limited to the training dataset.
+- The trained model can successfully perform inference in a form suitable for integration into the intended gesture-based application.
 
-Success instead means producing a **reproducible model-development pipeline with measurable and documented performance** on this project's own gesture set and data.
-
----
-
-## Risks and Limitations
-
-Gesture-recognition performance depends heavily on the **quality and diversity of the training data**.
-
-Potential limitations include:
-
-- MediaPipe landmark-detection failures.
-- Different camera positions.
-- Lighting conditions.
-- Gesture speed.
-- Hand size.
-- Differences in how users perform the same gesture.
-
-A model that performs well on the available dataset may therefore not generalise equally well to every person or environment.
-
-### Recorded Data
-
-Recorded video may contain personal information.
-
-Any future collection of data from additional participants should therefore be treated as a separate project decision with appropriate data-handling rules rather than being assumed to be part of the normal training workflow.
+If the model does not satisfy the agreed success criteria, the implementation may be considered complete, but the project itself is not considered successfully completed.
 
 ---
+
