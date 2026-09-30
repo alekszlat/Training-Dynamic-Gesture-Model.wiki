@@ -186,7 +186,6 @@ The project currently focuses on **five target gestures**:
 | **Swipe Down** | Downward hand movement |
 | **Swipe Left** | Leftward hand movement |
 | **Swipe Right** | Rightward hand movement |
-| **Click** | Click-like hand gesture |
 
 The dataset may additionally contain the `doing_other_things` class, representing movements that do not belong to the target gesture set.
 
